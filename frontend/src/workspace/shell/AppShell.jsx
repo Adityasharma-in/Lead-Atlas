@@ -187,7 +187,7 @@ export default function AppShell() {
 
           <div className="ws-sidebar-meta">
             <span className="mono">
-              Version {state.config.appVersion || "2.0.4"}
+              Version {state.config.appVersion || "2.1.0"}
               {updateVersion && update.available ? ` → ${updateVersion}` : ""}
             </span>
             <span className="ws-sidebar-meta-dot" aria-hidden="true" />

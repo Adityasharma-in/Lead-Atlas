@@ -5,7 +5,7 @@ import {
 } from "../../../public/boot-cache-core.js";
 
 export const FALLBACK_CONFIG = {
-  appVersion: "2.0.4",
+  appVersion: "2.1.0",
   supabase: { configured: false, url: null, anonKey: null, projectRef: null },
   limits: { minResults: 1, maxResults: 500, defaultResults: 40 },
   minStars: [
