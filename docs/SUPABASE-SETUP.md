@@ -265,7 +265,7 @@ export was the `createApp` factory. Deploy the current handler.
 ## How the pieces connect
 
 ```
-Browser (vanilla JS)
+Browser (React 19 + Vite, prebuilt into public/)
   ├── /api/*  → local Express server or one Vercel Function → Apify
   └── https://<project>.supabase.co
         ├── /auth/v1/*      Supabase Auth (GoTrue)

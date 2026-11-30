@@ -1,20 +1,45 @@
 # MEMORY.md — Session state
 
-## Last Updated: 2026-11-22
+## Last Updated: 2026-11-30
 
-## Current Phase: SHIP - live on Vercel at https://lead-atlas-ochre.vercel.app with 2.0.4; PR #8 merged to main
+## Current Phase: SHIP - React 19 + Vite workspace revamp complete; tests and build green, ready to deploy
 
-## Last Completed Task: PR #8 merged and production deploy (2026-11-22)
+## Last Completed Task: Full React frontend revamp (2026-11-30)
 
-## Next Task: Smoke-test the outreach flow on the live site
-(https://lead-atlas-ochre.vercel.app): mark a saved lead **Follow up**, reload, and confirm
-the drawer and the `leads` row keep `follow-up`. The follow-up migration is already applied
-to the live Supabase project and statuses reach the database. Still pending from earlier: in
-Supabase **Authentication → URL Configuration**, set the Site URL to
+## Next Task: Deploy a preview (or promote production) and smoke-test auth, scanning, saving,
+and outreach on the live domain. The live Vercel site still serves the 2.0.4 vanilla build
+until that deploy; this working tree bumps the app to 2.1.0. Still pending in Supabase
+**Authentication → URL Configuration**: set the Site URL to
 `https://lead-atlas-ochre.vercel.app` and add
 `https://lead-atlas-ochre.vercel.app/auth.html` plus
 `https://lead-atlas-ochre.vercel.app/**` to Redirect URLs, then test confirmation,
-magic-link, and password-recovery emails on the live domain.
+magic-link, and password-recovery emails on the live domain. Also smoke-test marking a saved
+lead **Follow up**, reloading, and confirming the drawer and `leads` row keep `follow-up`.
+
+## React 19 + Vite frontend revamp (2026-11-30)
+- Replaced the vanilla marketing/auth/workspace UI with a Vite + React 19 app under
+  `frontend/`, while keeping the tested browser-core modules and Express/Vercel static
+  serving in `public/`. The build emits five HTML entries plus hashed assets into `public/`.
+- Visual system: near-black forest surfaces, signal-lime accents, Bricolage Grotesque
+  display, Manrope body, JetBrains Mono labels, thin survey grid, minimal borders.
+- Workspace state is one external store (`frontend/src/workspace/store.js`) consumed with
+  `useSyncExternalStore`; shell, seven views, six overlays, toasts, key/update chips and the
+  account menu all render from it. Routes are preserved (`#dashboard`, `#library`, `#setup`,
+  `#progress`, `#report`, `#data`) with `#scripts` added.
+- Fixed three regressions found during visual QA: `OutreachPill` hid real statuses behind a
+  hard-coded "To contact" label; the `code` icon was missing from the icon set; the progress
+  view wrapper shared the 6px `.ws-progress` bar class and collapsed to a 6px clipped strip.
+- Mobile: report rows become stacked cards at `<=680px` via `data-label` attributes, filters
+  wrap two-up, the contact column is grid-aligned, and an odd final stats cell spans the row.
+- QA: seeded CDP harness mocked Supabase REST/Auth plus `/api/key/validate`; a second pass
+  mocked `/api/runs` for the full brief -> progress -> report -> save lifecycle at 1440px and
+  390px. No JS exceptions or console errors. `npm test` 365/365, `npm run build` green.
+- Tooling: `npm run dev:ui` runs Vite on 5173 with an `/api` proxy; `npm run build` cleans
+  only `public/assets` and re-emits the bundles. README/AGENTS/TASKS updated for the workflow.
+- Guard and cleanup: the React home still loads the blocking `public/session-guard.js` so a
+  signed-in visit opens `app.html#dashboard` before paint (verified both directions over
+  CDP). The superseded vanilla UI files and the unreferenced dashboard prototype were
+  deleted; only the tested browser-core modules remain in `public/`. Version bumped to 2.1.0.
 
 ## Outreach status integrity audit (2026-11-22)
 - Goal: no code path may change a lead's outreach status without an explicit user action or

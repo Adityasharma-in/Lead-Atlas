@@ -41,7 +41,9 @@ The user wants the running **webpage** to announce that an update exists and app
 - [ ] AC6: README documents the feature, the new env vars, and recovery steps.
 
 ## Tech Stack
-- Node.js ≥ 20 (built-in `fetch`, `node:test`), Express 4, vanilla browser JS.
+- Node.js ≥ 20 (built-in `fetch`, `node:test`), Express 4.
+- Frontend: React 19 + Vite, built into `public/` (`npm run build`); `npm start` serves the
+  prebuilt files and the one-click updater never runs the UI build.
 - Update transport: `git` CLI (must be on PATH) + GitHub REST API (public, with optional
   `GITHUB_TOKEN` for authenticated requests).
 - Runtime requirement: the app folder must be a git clone with `origin` pointing at GitHub.
