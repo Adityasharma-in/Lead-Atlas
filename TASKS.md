@@ -512,3 +512,34 @@
 - [x] A6: README, TASKS and MEMORY updated; version 2.0.3 -> 2.0.4.
 - [x] A7: PR #8 merged to `main` (`2dc50fa`) and deployed to production; the live alias
       reports version 2.0.4 and serves the updated outreach modules.
+
+## Redesign: React workspace and marketing revamp (2026-11-29)
+- [x] R1: Added a Vite + React 19 build in `frontend/` with five entries (home, how it
+      works, pricing, auth, app) emitting into `public/`; kept the Express/Vercel static
+      serving and CSP unchanged.
+- [x] R2: Rebuilt the marketing pages and auth screen as React components with the
+      Bricolage Grotesque / Manrope / JetBrains Mono type system, near-black forest
+      surfaces, signal-lime accents, and the survey-grid motif.
+- [x] R3: Rebuilt the workspace shell, all seven views (dashboard, library, scan, progress,
+      report, data desk, scripts), and every overlay (lead drawer, call sheet, call mode,
+      save dialog, key dialog, account menu) on the shared external store.
+- [x] R4: Preserved auth, scans and polling, saved reports, library, imports/exports,
+      outreach marks and notes, follow-up, call scripts, call mode, Apify key management,
+      self-update, and Supabase persistence; the tested browser-core modules remain in
+      `public/` and are still imported directly.
+- [x] R5: Fixed the `OutreachPill` label fallback, added the missing `code` icon, and
+      renamed the progress view wrapper so it no longer collides with the 6px progress bar
+      class.
+- [x] R6: Added responsive report lead cards at 680px, two-up filter selects, an aligned
+      contact column, and a full-width odd stats cell; verified at 390px.
+- [x] R7: Verified desktop and mobile pages with a seeded CDP harness (Supabase REST/auth
+      mocks) and a mocked scan lifecycle (brief -> progress -> report -> save); no console
+      errors or JS exceptions.
+- [x] R8: `npm test` 365/365, `npm run build` green; README, AGENTS, TASKS and MEMORY
+      updated for the Vite workflow.
+- [x] R9: Restored the blocking signed-in home guard (`public/session-guard.js`) in the
+      React home `<head>`; signed-in visits still jump to `app.html#dashboard` before the
+      marketing page paints, and signed-out visits render normally.
+- [x] R10: Removed the superseded vanilla UI files (`app.js`, `site.js`, `auth-page.js`,
+      the old CSS files and the unreferenced dashboard prototype); the tested browser-core
+      modules remain, and the app version is bumped to 2.1.0.

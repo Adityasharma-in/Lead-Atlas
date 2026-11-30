@@ -3,7 +3,7 @@
 ## Role
 You are an expert Node.js + Express engineer maintaining Lead Atlas, a local-first Google
 Maps lead scanner with a Supabase-backed workspace. It proxies the
-`compass/crawler-google-places` Apify Actor for a vanilla-JS frontend.
+`compass/crawler-google-places` Apify Actor for a React 19 + Vite frontend.
 
 ## Project Context
 A local web app for one operator, now with accounts and a cloud lead library. It also ships
@@ -23,6 +23,8 @@ ways that break `git` or the module graph.
 ## Commands
 - Run tests: `npm test` (Node built-in test runner; no network/token needed)
 - Start dev server: `npm run dev` (watch) or `npm start`
+- Frontend dev server: `npm run dev:ui` (Vite on 5173, proxies `/api` to 4317)
+- Build the React frontend into `public/`: `npm run build` — run before committing UI changes
 - Bump version: `npm run bump:patch` / `bump:minor` / `bump:major` (never edit by hand)
 - Deploy preview: `vercel deploy --scope adityatek14-4344` (project `lead-atlas`)
 - Deploy production: `vercel deploy --prod --scope adityatek14-4344`, or promote a tested
@@ -55,19 +57,26 @@ ways that break `git` or the module graph.
 - Errors surfacing to the UI must use `ApiError(status, code, message)` — the frontend
   maps `error.code`/`message` directly. Browser Supabase errors are mapped by
   `friendlySupabaseError()`; keep those messages actionable too.
-- Frontend keeps all state in the single `state` object (including `auth` and `library`)
-  and re-renders explicitly; no framework, no build step.
-- The public site is multipage: `index.html`, `how-it-works.html` and `pricing.html` share
-  `site.js`; `auth.html` is the only auth surface (`auth-page.js`); `app.html` is
-  account-only, and `app.js` owns its hash routes. Do not fold auth back into `app.js` or
-  recreate a single-document shell.
+- Frontend source lives in `frontend/src` and builds into `public/`. The workspace keeps all
+  state in one external store (`frontend/src/workspace/store.js`) surfaced through
+  `useSyncExternalStore`; views render from that snapshot. Do not fork state into component
+  locals or bypass the store actions.
+- The public site is still multipage: `frontend/index.html`, `how-it-works.html` and
+  `pricing.html` share the marketing chrome; `auth.html` is the only auth surface; `app.html`
+  is account-only and owns the hash routes (`#dashboard`, `#library`, `#setup`, `#progress`,
+  `#report`, `#data`, `#scripts`). Do not fold auth back into the workspace or recreate a
+  single-document shell.
+- `public/` is both the Vite output directory and the home of the tested browser-core
+  modules. The build cleans only `public/assets`; never delete the hand-written modules or
+  HTML there. Rebuild after editing `frontend/` so the served files match the source.
 
 ## Code Style
 - ESM (`"type": "module"`), 2-space indent, double quotes in browser JS, single quotes ok
   in server files where already used, semicolons everywhere.
 - UI copy: plainspoken field-report tone ("Field brief", "Data desk"). Avoid system-y jargon.
-- CSS: reuse `:root` tokens (`--paper`, `--ink`, `--orange`, `--line`…), follow the
-  `.key-chip` pill family for header controls.
+- CSS: reuse the custom properties in `frontend/src/styles/base.css` (`--lime`, `--ink`,
+  `--text`, `--line`...), keep the shared workspace primitives in `ui.jsx`/`workspace.css`,
+  and follow the existing pill and icon-button families for header controls.
 
 ## Boundaries
 ### Always:

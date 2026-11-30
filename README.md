@@ -66,7 +66,7 @@ Then fill in the brief:
    the scan; a place with 40 reviews is excluded when you ask for 50 or more.
 6. **Places** — 1 to 500 results.
 
-Press **Run the scan**. Progress is polled live; when the Actor finishes, the report opens
+Press **Start the scan**. Progress is polled live; when the Actor finishes, the report opens
 with filters, search, sorting, a detail drawer, outreach tracking, call mode, and CSV/JSON
 downloads.
 
@@ -75,6 +75,24 @@ lead file. Drop a CSV/TSV, JSON, or JSONL file — including a Lead Atlas export
 dataset, or a generic spreadsheet with headers — and it opens in the normal report with
 filters, search, sorting, the lead drawer, outreach tracking, map links, and CSV/JSON
 downloads.
+
+## Frontend development
+
+The interface is React 19 built with Vite. `public/` holds the built pages and hashed
+assets, so a normal `npm start` needs no build step and the one-click updater keeps working
+without Node tooling on the server.
+
+```bash
+npm run dev:ui   # Vite on http://127.0.0.1:5173, proxies /api to the server on 4317
+npm run build    # writes the five pages and hashed assets into public/
+```
+
+Run `npm start` in one terminal and `npm run dev:ui` in another. The five entry points live
+in `frontend/` (`index.html`, `how-it-works.html`, `pricing.html`, `auth.html`, `app.html`).
+Workspace state and actions live in `frontend/src/workspace/store.js`; the tested
+browser-core modules (`report-core.js`, `outreach-core.js`, `scripts-core.js`, and friends)
+still live in `public/` and are imported by both the React app and the Node tests. Rebuild
+before committing any change under `frontend/`.
 
 ## Deploying to Vercel
 
@@ -500,7 +518,7 @@ sit directly after `Emails`, so they are easy to spot in Excel or Google Sheets.
 ## How it works
 
 ```
-Browser (vanilla HTML/CSS/JS)
+Browser (React 19 + Vite, prebuilt into public/)
   ├── x-apify-token header
   │     ▼
   │   Express server (local 127.0.0.1:4317, or one Vercel Function)
@@ -683,18 +701,28 @@ network access required. It covers:
 ```
 lead-atlas/
 ├── .env.example          Local environment template (Supabase URL and anon key)
-├── public/
-│   ├── index.html        Public home
-│   ├── how-it-works.html Field-method page
-│   ├── pricing.html      Pricing and FAQ
-│   ├── auth.html         Sign in, create account and recovery page
-│   ├── app.html          Account-only workspace, report and dialogs
-│   ├── site.js           Public nav, reveal motion, active page, sign-out notice
-│   ├── auth-page.js      Auth controller, mode tabs and return-path handoff
-│   ├── styles.css        Design system and report layout
-│   ├── workspace.css     Public page, auth, workspace and bottom-nav styles
-│   ├── atlas.css         Survey Signal layer for the workspace and call mode
-│   ├── app.js            Workspace routing, UI state, library, polling, report, exports
+├── frontend/             React 19 + Vite source
+│   ├── index.html        Marketing home entry
+│   ├── how-it-works.html Marketing method entry
+│   ├── pricing.html      Marketing pricing entry
+│   ├── auth.html         Sign in, create account and recovery entry
+│   ├── app.html          Account-only workspace entry
+│   ├── vite.config.js    Five-page build into public/
+│   └── src/
+│       ├── entries/      One React root per page
+│       ├── marketing/    Public pages and site chrome
+│       ├── auth/         Auth screen
+│       ├── workspace/    Store, shell, views, overlays and UI primitives
+│       ├── components/   Shared icons and small components
+│       ├── lib/          API, Supabase, storage, report and formatting helpers
+│       └── styles/       base, marketing and workspace CSS
+├── public/               Built pages/assets plus shared browser-core modules
+│   ├── index.html        Built marketing home
+│   ├── how-it-works.html Built marketing method page
+│   ├── pricing.html      Built marketing pricing page
+│   ├── auth.html         Built auth page
+│   ├── app.html          Built workspace page
+│   ├── assets/           Hashed Vite bundles and CSS
 │   ├── session-guard.js  Signed-in home redirect before the marketing page paints
 │   ├── supabase-client.js Dependency-free GoTrue + PostgREST browser client
 │   ├── account-core.js   Account Apify-token precedence and schema-cache rules
@@ -703,6 +731,7 @@ lead-atlas/
 │   ├── import-core.js    Browser-side CSV/JSON import parser and exports
 │   ├── outreach-core.js  Outreach states, keys, notes, dates and counts
 │   ├── outreach-sync-core.js Durable saved-report queue, patches and legacy fallback
+│   ├── report-core.js    Report filters, sorting, paging and outreach counts
 │   ├── scripts-core.js   Script normalization, store, placeholders, import/export
 │   ├── call-mode-core.js Queue, stepping, shortcuts and note presets for call mode
 │   └── favicon.svg
